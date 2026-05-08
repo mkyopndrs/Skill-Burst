@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "6Y86ZLHPdJrX0PXe-Bir4"
+uri = "file://artifacts/skillup/assets/images/icon.png"
+type = "image"
+title = "skillup app icon"
+
+[[generated]]
+id = "RlgkmEBYNYLgWgQH1-YUZ"
+uri = "file://artifacts/skillup/assets/images/splash.png"
+type = "image"
+title = "skillup splash background"
+
+[[generated]]
+id = "017HHUpLI3U8jbIt2t4NZ"
+uri = "file://artifacts/skillup/assets/images/onboarding_hero.png"
+type = "image"
+title = "onboarding hero illustration"
