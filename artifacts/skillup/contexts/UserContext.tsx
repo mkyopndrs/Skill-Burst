@@ -34,6 +34,8 @@ interface UserContextType {
   completeModule: (moduleId: string, xp: number) => void;
   earnBadge: (badgeId: string) => void;
   resetProgress: () => void;
+  logout: () => void;
+  deleteAccount: () => void;
 }
 
 const defaultUser: UserProfile = {
@@ -207,6 +209,19 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setUser(defaultUser);
   }, []);
 
+  const logout = useCallback(() => {
+    setUser((prev) => {
+      const kept = { ...defaultUser, onboardingCompleted: false };
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
+      return kept;
+    });
+  }, []);
+
+  const deleteAccount = useCallback(() => {
+    AsyncStorage.removeItem(STORAGE_KEY);
+    setUser(defaultUser);
+  }, []);
+
   return (
     <UserContext.Provider
       value={{
@@ -218,6 +233,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         completeModule,
         earnBadge,
         resetProgress,
+        logout,
+        deleteAccount,
       }}
     >
       {children}

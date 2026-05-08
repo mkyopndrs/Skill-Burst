@@ -53,7 +53,7 @@ const MINUTES = [0, 15, 30, 45];
 export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { user, resetProgress } = useUser();
+  const { user, resetProgress, logout, deleteAccount } = useUser();
   const { courses } = useLearning();
 
   const [notifModal, setNotifModal] = useState(false);
@@ -86,6 +86,42 @@ export default function ProfileScreen() {
           style: "destructive",
           onPress: () => {
             resetProgress();
+            router.replace("/");
+          },
+        },
+      ]
+    );
+  }
+
+  function handleLogout() {
+    Alert.alert(
+      "Log Out",
+      "You'll be taken back to the welcome screen. Your progress will be saved.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: () => {
+            logout();
+            router.replace("/");
+          },
+        },
+      ]
+    );
+  }
+
+  function handleDeleteAccount() {
+    Alert.alert(
+      "Delete Account",
+      "This will permanently erase all your data — XP, badges, courses, and settings. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete Everything",
+          style: "destructive",
+          onPress: () => {
+            deleteAccount();
             router.replace("/");
           },
         },
@@ -143,6 +179,7 @@ export default function ProfileScreen() {
         ? `Daily at ${formatTime(notifHour, notifMinute)}`
         : "Off",
       onPress: () => setNotifModal(true),
+      destructive: false,
     },
     {
       id: "dark-mode",
@@ -150,6 +187,7 @@ export default function ProfileScreen() {
       icon: "moon" as const,
       value: "System",
       onPress: () => {},
+      destructive: false,
     },
     {
       id: "privacy",
@@ -157,6 +195,7 @@ export default function ProfileScreen() {
       icon: "shield" as const,
       value: "",
       onPress: () => {},
+      destructive: false,
     },
     {
       id: "help",
@@ -164,6 +203,15 @@ export default function ProfileScreen() {
       icon: "help-circle" as const,
       value: "",
       onPress: () => {},
+      destructive: false,
+    },
+    {
+      id: "logout",
+      label: "Log Out",
+      icon: "log-out" as const,
+      value: "",
+      onPress: handleLogout,
+      destructive: true,
     },
   ];
 
@@ -335,7 +383,9 @@ export default function ProfileScreen() {
                     styles.settingIcon,
                     {
                       backgroundColor:
-                        item.id === "notifications" && notifEnabled
+                        item.destructive
+                          ? colors.destructive + "15"
+                          : item.id === "notifications" && notifEnabled
                           ? colors.primary + "20"
                           : colors.muted,
                     },
@@ -345,14 +395,23 @@ export default function ProfileScreen() {
                     name={item.icon}
                     size={16}
                     color={
-                      item.id === "notifications" && notifEnabled
+                      item.destructive
+                        ? colors.destructive
+                        : item.id === "notifications" && notifEnabled
                         ? colors.primary
                         : colors.mutedForeground
                     }
                   />
                 </View>
                 <Text
-                  style={[styles.settingLabel, { color: colors.foreground }]}
+                  style={[
+                    styles.settingLabel,
+                    {
+                      color: item.destructive
+                        ? colors.destructive
+                        : colors.foreground,
+                    },
+                  ]}
                 >
                   {item.label}
                 </Text>
@@ -371,29 +430,47 @@ export default function ProfileScreen() {
                     {item.value}
                   </Text>
                 ) : null}
-                <Feather
-                  name="chevron-right"
-                  size={16}
-                  color={colors.mutedForeground}
-                />
+                {!item.destructive && (
+                  <Feather
+                    name="chevron-right"
+                    size={16}
+                    color={colors.mutedForeground}
+                  />
+                )}
               </TouchableOpacity>
             ))}
           </View>
 
-          {/* Reset */}
-          <TouchableOpacity
-            onPress={handleReset}
-            style={[
-              styles.resetBtn,
-              { borderColor: colors.destructive + "60" },
-            ]}
-            activeOpacity={0.75}
-          >
-            <Feather name="refresh-cw" size={16} color={colors.destructive} />
-            <Text style={[styles.resetText, { color: colors.destructive }]}>
-              Reset Progress
-            </Text>
-          </TouchableOpacity>
+          {/* Account actions */}
+          <View style={styles.accountActions}>
+            <TouchableOpacity
+              onPress={handleReset}
+              style={[
+                styles.accountBtn,
+                { borderColor: colors.border, backgroundColor: colors.card },
+              ]}
+              activeOpacity={0.75}
+            >
+              <Feather name="refresh-cw" size={16} color={colors.mutedForeground} />
+              <Text style={[styles.accountBtnText, { color: colors.mutedForeground }]}>
+                Reset Progress
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={handleDeleteAccount}
+              style={[
+                styles.accountBtn,
+                { borderColor: colors.destructive + "50", backgroundColor: colors.destructive + "08" },
+              ]}
+              activeOpacity={0.75}
+            >
+              <Feather name="trash-2" size={16} color={colors.destructive} />
+              <Text style={[styles.accountBtnText, { color: colors.destructive }]}>
+                Delete Account
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
 
@@ -913,7 +990,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_500Medium",
   },
-  resetBtn: {
+  accountActions: {
+    gap: 10,
+  },
+  accountBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -922,7 +1002,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  resetText: {
+  accountBtnText: {
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
