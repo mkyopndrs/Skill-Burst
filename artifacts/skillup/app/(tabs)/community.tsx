@@ -465,26 +465,7 @@ export default function CommunityScreen() {
               <Text style={[styles.modalTitle, { color: colors.foreground }]}>
                 New Discussion
               </Text>
-              <TouchableOpacity
-                onPress={handleSubmit}
-                disabled={!canSubmit() || submitting}
-                activeOpacity={0.8}
-                style={[
-                  styles.postHeaderBtn,
-                  {
-                    backgroundColor: canSubmit() ? colors.primary : colors.muted,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.postHeaderBtnText,
-                    { color: canSubmit() ? colors.primaryForeground : colors.mutedForeground },
-                  ]}
-                >
-                  {submitting ? "Posting..." : "Post"}
-                </Text>
-              </TouchableOpacity>
+              <View style={{ width: 22 }} />
             </View>
 
             <ScrollView
