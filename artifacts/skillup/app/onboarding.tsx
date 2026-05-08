@@ -113,7 +113,12 @@ export default function OnboardingScreen() {
   function canProceed() {
     if (step === 0) return name.trim().length > 0;
     if (step === 1) return studyField.length > 0;
-    if (step === 2) return careerGoal.length > 0;
+    if (step === 2) {
+      if (!careerGoal) return false;
+      if (careerGoal.startsWith("custom:"))
+        return careerGoal.replace("custom:", "").trim().length >= 2;
+      return true;
+    }
     if (step === 3) return studyTime.length > 0 && learningStyle.length > 0;
     return false;
   }
@@ -358,6 +363,24 @@ function Step2({
   setSelected: (v: string) => void;
   colors: ReturnType<typeof useColors>;
 }) {
+  const inputRef = React.useRef<TextInput>(null);
+  const isCustom = selected.startsWith("custom:");
+  const customText = isCustom ? selected.replace("custom:", "") : "";
+
+  function selectPreset(id: string) {
+    Haptics.selectionAsync();
+    setSelected(id);
+  }
+
+  function handleCustomChange(text: string) {
+    setSelected(text.length > 0 ? `custom:${text}` : "");
+  }
+
+  function activateCustom() {
+    if (!isCustom) setSelected("custom:");
+    setTimeout(() => inputRef.current?.focus(), 50);
+  }
+
   return (
     <View style={styles.stepContainer}>
       <Text style={[styles.stepTitle, { color: colors.foreground }]}>
@@ -368,66 +391,128 @@ function Step2({
         Your AI coach will build a personalised pathway toward this goal.
       </Text>
       <View style={styles.listOptions}>
-        {CAREER_GOALS.map((goal) => (
-          <TouchableOpacity
-            key={goal.id}
-            onPress={() => {
-              Haptics.selectionAsync();
-              setSelected(goal.id);
-            }}
-            style={[
-              styles.listOption,
-              {
-                backgroundColor:
-                  selected === goal.id ? colors.secondary + "15" : colors.card,
-                borderColor:
-                  selected === goal.id ? colors.secondary : colors.border,
-              },
-            ]}
-            activeOpacity={0.75}
-          >
-            <View
+        {CAREER_GOALS.map((goal) => {
+          const isSelected = selected === goal.id;
+          return (
+            <TouchableOpacity
+              key={goal.id}
+              onPress={() => selectPreset(goal.id)}
               style={[
-                styles.listOptionIcon,
+                styles.listOption,
                 {
-                  backgroundColor:
-                    selected === goal.id
+                  backgroundColor: isSelected
+                    ? colors.secondary + "15"
+                    : colors.card,
+                  borderColor: isSelected ? colors.secondary : colors.border,
+                },
+              ]}
+              activeOpacity={0.75}
+            >
+              <View
+                style={[
+                  styles.listOptionIcon,
+                  {
+                    backgroundColor: isSelected
                       ? colors.secondary + "25"
                       : colors.muted,
-                },
-              ]}
-            >
-              <Feather
-                name={goal.icon as keyof typeof Feather.glyphMap}
-                size={18}
-                color={
-                  selected === goal.id
-                    ? colors.secondary
-                    : colors.mutedForeground
-                }
-              />
-            </View>
-            <Text
-              style={[
-                styles.listOptionLabel,
-                {
-                  color:
-                    selected === goal.id ? colors.foreground : colors.foreground,
-                  fontFamily:
-                    selected === goal.id
+                  },
+                ]}
+              >
+                <Feather
+                  name={goal.icon as keyof typeof Feather.glyphMap}
+                  size={18}
+                  color={isSelected ? colors.secondary : colors.mutedForeground}
+                />
+              </View>
+              <Text
+                style={[
+                  styles.listOptionLabel,
+                  {
+                    color: colors.foreground,
+                    fontFamily: isSelected
                       ? "Inter_600SemiBold"
                       : "Inter_400Regular",
-                },
-              ]}
-            >
-              {goal.label}
-            </Text>
-            {selected === goal.id && (
-              <Feather name="check-circle" size={18} color={colors.secondary} />
-            )}
-          </TouchableOpacity>
-        ))}
+                  },
+                ]}
+              >
+                {goal.label}
+              </Text>
+              {isSelected && (
+                <Feather
+                  name="check-circle"
+                  size={18}
+                  color={colors.secondary}
+                />
+              )}
+            </TouchableOpacity>
+          );
+        })}
       </View>
+
+      {/* Divider */}
+      <View style={styles.orDivider}>
+        <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+        <Text style={[styles.orText, { color: colors.mutedForeground }]}>
+          or type your own
+        </Text>
+        <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+      </View>
+
+      {/* Custom career input */}
+      <TouchableOpacity
+        onPress={activateCustom}
+        activeOpacity={0.75}
+        style={[
+          styles.customCard,
+          {
+            backgroundColor: isCustom ? colors.secondary + "12" : colors.card,
+            borderColor: isCustom
+              ? customText.trim().length >= 2
+                ? colors.secondary
+                : colors.secondary + "60"
+              : colors.border,
+            borderStyle: isCustom ? "solid" : "dashed",
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.listOptionIcon,
+            {
+              backgroundColor: isCustom
+                ? colors.secondary + "25"
+                : colors.muted,
+            },
+          ]}
+        >
+          <Feather
+            name="edit-3"
+            size={18}
+            color={isCustom ? colors.secondary : colors.mutedForeground}
+          />
+        </View>
+        <TextInput
+          ref={inputRef}
+          value={customText}
+          onChangeText={handleCustomChange}
+          onFocus={() => {
+            if (!isCustom) setSelected("custom:");
+          }}
+          placeholder="e.g. Nurse, Film Director, Architect..."
+          placeholderTextColor={colors.mutedForeground}
+          style={[styles.customInput, { color: colors.foreground }]}
+          returnKeyType="done"
+          maxLength={60}
+        />
+        {isCustom && customText.trim().length >= 2 && (
+          <Feather name="check-circle" size={18} color={colors.secondary} />
+        )}
+      </TouchableOpacity>
+      {isCustom && customText.trim().length > 0 && customText.trim().length < 2 && (
+        <Text style={[styles.customHint, { color: colors.mutedForeground }]}>
+          Enter at least 2 characters to continue
+        </Text>
+      )}
     </View>
   );
 }
@@ -645,6 +730,40 @@ const styles = StyleSheet.create({
   listOptionLabel: {
     flex: 1,
     fontSize: 14,
+  },
+  orDivider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 4,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+  },
+  orText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+  },
+  customCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+  },
+  customInput: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    paddingVertical: 0,
+  },
+  customHint: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginTop: -8,
+    marginLeft: 4,
   },
   sectionLabel: {
     fontSize: 16,

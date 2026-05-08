@@ -39,6 +39,14 @@ const CAREER_GOAL_LABELS: Record<string, string> = {
   entrepreneur: "Entrepreneur",
 };
 
+function getCareerLabel(careerGoal: string): string {
+  if (!careerGoal) return "Professional";
+  if (careerGoal.startsWith("custom:")) {
+    return careerGoal.replace("custom:", "").trim() || "Professional";
+  }
+  return CAREER_GOAL_LABELS[careerGoal] ?? "Professional";
+}
+
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = [0, 15, 30, 45];
 
@@ -211,7 +219,7 @@ export default function ProfileScreen() {
               <Feather name="target" size={12} color={colors.primary} />
               <Text style={[styles.goalBadgeText, { color: colors.primary }]}>
                 Aspiring{" "}
-                {CAREER_GOAL_LABELS[user.careerGoal] ?? "Professional"}
+                {getCareerLabel(user.careerGoal)}
               </Text>
             </View>
           )}

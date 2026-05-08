@@ -106,6 +106,195 @@ const CAREER_PATHS: Record<string, {
   },
 };
 
+type CareerPathEntry = {
+  title: string;
+  description: string;
+  skills: { name: string; progress: number }[];
+  courses: string[];
+  avgSalary: string;
+  jobGrowth: string;
+};
+
+function buildCustomCareerPath(rawGoal: string): CareerPathEntry {
+  const title = rawGoal.replace("custom:", "").trim();
+  const lower = title.toLowerCase();
+
+  if (/nurs|doctor|medic|health|physio|surgeon|pharmac|dentist|paramedic/.test(lower)) {
+    return {
+      title,
+      description: `Provide expert care and improve patient outcomes as a ${title}.`,
+      skills: [
+        { name: "Clinical Knowledge", progress: 0.2 },
+        { name: "Patient Communication", progress: 0.25 },
+        { name: "Digital Health Tools", progress: 0.1 },
+        { name: "Medical Ethics & Law", progress: 0.15 },
+      ],
+      courses: ["data-analysis", "cybersecurity-essentials"],
+      avgSalary: "£28,000–£80,000",
+      jobGrowth: "+13%",
+    };
+  }
+
+  if (/teach|tutor|educat|professor|lectur|instruct/.test(lower)) {
+    return {
+      title,
+      description: `Shape the next generation through inspiring, evidence-based teaching as a ${title}.`,
+      skills: [
+        { name: "Curriculum Design", progress: 0.2 },
+        { name: "Digital Teaching Tools", progress: 0.15 },
+        { name: "Student Engagement", progress: 0.3 },
+        { name: "Assessment & Feedback", progress: 0.1 },
+      ],
+      courses: ["ux-design-basics", "digital-marketing"],
+      avgSalary: "£25,000–£55,000",
+      jobGrowth: "+8%",
+    };
+  }
+
+  if (/lawyer|solicitor|legal|barrister|attorney|paralegal/.test(lower)) {
+    return {
+      title,
+      description: `Advocate, advise, and uphold justice as a ${title} in a fast-evolving legal landscape.`,
+      skills: [
+        { name: "Legal Research", progress: 0.2 },
+        { name: "Contract & Document Drafting", progress: 0.15 },
+        { name: "Argumentation & Advocacy", progress: 0.1 },
+        { name: "Digital Legal Tools", progress: 0.1 },
+      ],
+      courses: ["cybersecurity-essentials", "data-analysis"],
+      avgSalary: "£35,000–£120,000",
+      jobGrowth: "+10%",
+    };
+  }
+
+  if (/journal|writer|content|editor|author|blog|copywrite/.test(lower)) {
+    return {
+      title,
+      description: `Craft compelling narratives that inform, inspire, and drive action as a ${title}.`,
+      skills: [
+        { name: "SEO & Content Strategy", progress: 0.2 },
+        { name: "Storytelling & Structure", progress: 0.35 },
+        { name: "Social Media Distribution", progress: 0.25 },
+        { name: "Analytics & Research", progress: 0.1 },
+      ],
+      courses: ["digital-marketing", "data-analysis"],
+      avgSalary: "£22,000–£60,000",
+      jobGrowth: "+6%",
+    };
+  }
+
+  if (/financ|account|audit|bank|invest|trade|actuar|wealth/.test(lower)) {
+    return {
+      title,
+      description: `Drive financial decisions and manage risk in complex economic environments as a ${title}.`,
+      skills: [
+        { name: "Financial Modelling", progress: 0.15 },
+        { name: "Data Analysis & Excel", progress: 0.2 },
+        { name: "Risk Assessment", progress: 0.1 },
+        { name: "Python for Finance", progress: 0.15 },
+      ],
+      courses: ["data-analysis", "python-crash-course", "ai-fundamentals"],
+      avgSalary: "£35,000–£100,000",
+      jobGrowth: "+17%",
+    };
+  }
+
+  if (/film|video|cinema|direct|produc|photograph|animat|vfx/.test(lower)) {
+    return {
+      title,
+      description: `Create visual stories that entertain and move audiences as a ${title}.`,
+      skills: [
+        { name: "Visual Storytelling", progress: 0.3 },
+        { name: "Video Editing & Post", progress: 0.2 },
+        { name: "Project Management", progress: 0.15 },
+        { name: "Digital Marketing", progress: 0.1 },
+      ],
+      courses: ["ux-design-basics", "digital-marketing"],
+      avgSalary: "£22,000–£75,000",
+      jobGrowth: "+12%",
+    };
+  }
+
+  if (/sport|coach|athlet|fitness|personal train|gym|physiother/.test(lower)) {
+    return {
+      title,
+      description: `Help people reach their physical potential and build lasting healthy habits as a ${title}.`,
+      skills: [
+        { name: "Training Programme Design", progress: 0.3 },
+        { name: "Nutrition Fundamentals", progress: 0.2 },
+        { name: "Client Communication", progress: 0.25 },
+        { name: "Digital Marketing & Branding", progress: 0.1 },
+      ],
+      courses: ["digital-marketing", "data-analysis"],
+      avgSalary: "£20,000–£55,000",
+      jobGrowth: "+15%",
+    };
+  }
+
+  if (/social work|counsel|therapist|psycholog|mental health/.test(lower)) {
+    return {
+      title,
+      description: `Support individuals and communities to navigate life's challenges as a ${title}.`,
+      skills: [
+        { name: "Active Listening", progress: 0.4 },
+        { name: "Case Management", progress: 0.2 },
+        { name: "Digital Record Keeping", progress: 0.1 },
+        { name: "Research Methods", progress: 0.15 },
+      ],
+      courses: ["data-analysis", "ai-fundamentals"],
+      avgSalary: "£25,000–£55,000",
+      jobGrowth: "+11%",
+    };
+  }
+
+  if (/architect|interior|urban|spatial|landscape/.test(lower)) {
+    return {
+      title,
+      description: `Design spaces that shape how people live and work as a ${title}.`,
+      skills: [
+        { name: "Design Software (CAD/BIM)", progress: 0.2 },
+        { name: "Project & Budget Management", progress: 0.15 },
+        { name: "Sustainable Design", progress: 0.1 },
+        { name: "Client Presentation", progress: 0.2 },
+      ],
+      courses: ["ux-design-basics", "data-analysis"],
+      avgSalary: "£28,000–£70,000",
+      jobGrowth: "+7%",
+    };
+  }
+
+  if (/chef|cook|culinar|hospitality|restaurant|food/.test(lower)) {
+    return {
+      title,
+      description: `Create extraordinary dining experiences and lead kitchens as a ${title}.`,
+      skills: [
+        { name: "Culinary Techniques", progress: 0.35 },
+        { name: "Menu & Cost Management", progress: 0.2 },
+        { name: "Food Safety & Hygiene", progress: 0.2 },
+        { name: "Digital Marketing", progress: 0.1 },
+      ],
+      courses: ["digital-marketing", "data-analysis"],
+      avgSalary: "£20,000–£60,000",
+      jobGrowth: "+10%",
+    };
+  }
+
+  // Generic fallback for any other career
+  return {
+    title,
+    description: `Build the expertise, network, and digital skills to excel as a ${title}.`,
+    skills: [
+      { name: "Communication & Presentation", progress: 0.3 },
+      { name: "Data Literacy & Analytics", progress: 0.2 },
+      { name: "Digital Tools & Productivity", progress: 0.15 },
+      { name: "Project Management", progress: 0.1 },
+    ],
+    courses: ["digital-marketing", "data-analysis", "ai-fundamentals"],
+    avgSalary: "Varies by sector",
+    jobGrowth: "+8%",
+  };
+}
+
 const JOB_TRENDS = [
   { skill: "Prompt Engineering", growth: "+128%", hot: true },
   { skill: "AI Integration", growth: "+85%", hot: true },
@@ -134,7 +323,10 @@ export default function CoachScreen() {
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const careerPath = CAREER_PATHS[user.careerGoal] ?? CAREER_PATHS["software-dev"];
+  const isCustomGoal = user.careerGoal?.startsWith("custom:");
+  const careerPath: CareerPathEntry = isCustomGoal
+    ? buildCustomCareerPath(user.careerGoal)
+    : (CAREER_PATHS[user.careerGoal] ?? CAREER_PATHS["software-dev"]);
   const readinessScore = Math.min(
     0.85,
     0.3 + (user.completedModules.length * 0.05) + (user.xp * 0.0002)
@@ -146,7 +338,14 @@ export default function CoachScreen() {
     setChatInput("");
     setMessages((prev) => [...prev, { from: "user", text: userMsg }]);
     setTimeout(() => {
-      const resp = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
+      const customResponses = isCustomGoal
+        ? [
+            `Great question! As an aspiring ${careerPath.title}, the most impactful thing you can do right now is build your digital literacy. Employers in every field now expect data fluency and tech confidence.`,
+            `The ${careerPath.title} field is evolving fast. I'd recommend focusing on communication, data analysis, and AI tools — these skills transfer regardless of specialisation.`,
+            `Based on your goal to become a ${careerPath.title}, I've curated a skills pathway for you. Start with the fundamentals, then layer in domain-specific knowledge as you progress.`,
+          ]
+        : AI_RESPONSES;
+      const resp = customResponses[Math.floor(Math.random() * customResponses.length)];
       setMessages((prev) => [...prev, { from: "ai", text: resp }]);
     }, 800);
   }
