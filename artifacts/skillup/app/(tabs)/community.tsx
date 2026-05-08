@@ -149,40 +149,40 @@ export default function CommunityScreen() {
   }
 
   function handleSubmit() {
-    if (!canSubmit()) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setSubmitting(true);
+    if (!canSubmit() || submitting) return;
 
+    const newPost: Discussion = {
+      id: Date.now().toString(),
+      author: authorName,
+      avatar: authorAvatar,
+      topic: draftTopic,
+      title: draftTitle.trim(),
+      body: draftBody.trim(),
+      replies: 0,
+      likes: 0,
+      liked: false,
+      time: "Just now",
+      topReply: "",
+      isOwn: true,
+    };
+
+    setDiscussions((prev) => [newPost, ...prev]);
+    setExpandedPost(newPost.id);
+    setModalOpen(false);
+
+    // Show success toast after modal closes
     setTimeout(() => {
-      const newPost: Discussion = {
-        id: Date.now().toString(),
-        author: authorName,
-        avatar: authorAvatar,
-        topic: draftTopic,
-        title: draftTitle.trim(),
-        body: draftBody.trim(),
-        replies: 0,
-        likes: 0,
-        liked: false,
-        time: "Just now",
-        topReply: "",
-        isOwn: true,
-      };
-      setDiscussions((prev) => [newPost, ...prev]);
-      setExpandedPost(newPost.id);
-      setSubmitting(false);
-      setModalOpen(false);
-      showSuccessToast();
-    }, 500);
-  }
+      setShowSuccess(true);
+      Animated.sequence([
+        Animated.timing(successAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
+        Animated.delay(2000),
+        Animated.timing(successAnim, { toValue: 0, duration: 300, useNativeDriver: false }),
+      ]).start(() => setShowSuccess(false));
+    }, 300);
 
-  function showSuccessToast() {
-    setShowSuccess(true);
-    Animated.sequence([
-      Animated.timing(successAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
-      Animated.delay(2000),
-      Animated.timing(successAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
-    ]).start(() => setShowSuccess(false));
+    try {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (_) {}
   }
 
   function toggleLike(id: string) {
@@ -622,8 +622,7 @@ export default function CommunityScreen() {
               {/* Post button (bottom) */}
               <TouchableOpacity
                 onPress={handleSubmit}
-                disabled={!canSubmit() || submitting}
-                activeOpacity={0.8}
+                activeOpacity={canSubmit() ? 0.8 : 1}
                 style={[
                   styles.postFullBtn,
                   { backgroundColor: canSubmit() ? colors.primary : colors.muted },
